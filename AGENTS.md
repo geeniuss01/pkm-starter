@@ -19,8 +19,12 @@ All knowledge lives in `pkm.db` (SQLite with `sqlite-vec` + `FTS5`).
 1. Run `inbox` to fetch unprocessed thoughts.
 2. For each inbox note, run `search` to find existing canonical `topic` or `entity` notes.
 3. **Deduplicate & Merge:** If a canonical note exists, merge the new facts into it via `upsert` (write the Markdown draft to `/tmp/note.md` first to avoid shell quoting issues).
+   - **Tagging:** Read the note's text and add up to 5 tags as `- **Key:** value` lines in the body, directly under the `- **Driver:**` line (or the note's main metadata block). Tags are free-form: infer them from what the text says, not from a fixed list.
+     - Run `.venv/bin/python scripts/stats.py` first and reuse existing keys and value spellings so drill-downs stay consistent. Use a new key or value only when nothing existing fits.
+     - Keys are short Title Case nouns (e.g. `Language`, `Conduct`). Values are short Title Case phrases (e.g. `Not Confident`).
+     - Tag only what the text states or clearly implies. Do not guess. Replace existing tag lines on upsert rather than duplicating them.
 4. **Bi-Temporal & Conflict Rules:**
-   - If a newer fact supersedes an older one with clear context/date, update the main section and move the old fact under a `## History` heading at the bottom.
+   - If a newer fact supersedes an older one with clear context/date, overwrite the old fact in the main section with the new one. Keep facts fresh; do not add a `## History` section.
    - If two facts contradict each other without clear resolution, run `conflict` and list both claims under `## Open Questions / Conflicts`.
 5. **Close Inbox Item:** Mark the processed inbox item with `--type inbox --status superseded` (never delete inbox items).
 
